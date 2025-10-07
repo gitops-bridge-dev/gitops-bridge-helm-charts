@@ -4,26 +4,42 @@ fleet-external-secrets:
   namespace: platform-system
   releaseName: fleet-external-secrets
   chartName: external-secrets
-  defaultVersion: "0.10.3"
+  defaultVersion: "0.18.0"
   chartRepository: "https://charts.external-secrets.io"
   additionalResources:
     path: "charts/fleet-secret"
     type: "ecr-token"
     helm:
-     releaseName: ecr-token
+      releaseName: ecr-token
   valuesObject:
     serviceAccount:
       name: "external-secrets-sa"
     scopedNamespace: "platform-system"
     scopedRBAC: true
 fleet-argocd:
-  enabled:  true
+  enabled: true
   enableAckPodIdentity: false
   chartName: argo-cd
   namespace: platform-system
   releaseName: fleet-argocd
-  defaultVersion: "7.5.2"
+  defaultVersion: "8.5.8"
   chartRepository: "https://argoproj.github.io/argo-helm"
+  valuesObject:
+    global:
+      domain: '{{default "" (index .metadata.annotations "argocd_dns")}}'
+  additionalResources:
+    path: "charts/argocd-ingress"
+    type: "ingress"
+    helm:
+      releaseName: ingress
+      valuesObject:
+        ingressClass:
+          useAutomode: '{{default "false" (index .metadata.annotations "enable_automode")}}'
+        ingress:
+          domain: '{{default "" (index .metadata.annotations "argocd_dns")}}'
+          privateCertificate: '{{default "" (index .metadata.annotations "argocd_ingress_certificate")}}'
+          rules:
+            - host: '{{default "argocd.example.com" (index .metadata.annotations "argocd_dns")}}'
 fleet-iam-chart:
   chartName: iam-chart
   releaseName: fleet-iam-ack
@@ -33,9 +49,9 @@ fleet-iam-chart:
   chartRepository: public.ecr.aws
   valuesObject:
     aws:
-      region: '{{.metadata.annotations.aws_region}}'
+      region: "{{.metadata.annotations.aws_region}}"
     serviceAccount:
-      name: '{{.metadata.annotations.ack_iam_service_account}}'
+      name: "{{.metadata.annotations.ack_iam_service_account}}"
 fleet-ack-eks:
   chartName: eks-chart
   namespace: ack-system
@@ -45,7 +61,6 @@ fleet-ack-eks:
   chartRepository: public.ecr.aws
   valuesObject:
     aws:
-      region: '{{.metadata.annotations.aws_region}}'
+      region: "{{.metadata.annotations.aws_region}}"
     serviceAccount:
-      name: '{{.metadata.annotations.ack_eks_service_account}}'
-    
+      name: "{{.metadata.annotations.ack_eks_service_account}}"

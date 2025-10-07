@@ -1,9 +1,36 @@
+# Example of global values to append if we want to add more endpoints withough replciation
+global:
+  # ecrAuthenticationToken:
+  #   registry_endpoints:
+  #     - 1234456698772.dkr.ecr.eu-west-2.amazonaws.com
+
 secretStore:
   enabled: false
   kind: "SecretStore"
   name: "aws-secrets-manager"
   region: ""
   role: ""
+
+gitExternalSecrets:
+  enabled: false
+  useGitHubApp: true
+  secretStoreRefName: fleet-git-eks-secret-store
+  secretStoreRefKind: SecretStore
+  externalSecrets: {}
+  # We can overwrite above values on the cluster secret level
+  # Example:
+  # externalSecrets:
+  #   addons:
+  #     secretName: git-addons
+  #     secretManagerSecretName: shared/addons
+  #     secretType: repository
+  #   resources:
+  #     useHttp: true
+  #     secretName: git-resources
+  #     secretStoreRefName: cluster-git-eks-secret-store
+  #     secretStoreRefKind: ClusterSecretStore
+  #     secretManagerSecretName: shared/resources
+  #     secretType: repository
 
 externalSecret:
   enabled: false
@@ -13,18 +40,12 @@ externalSecret:
   secretManagerSecretName: ""
   clusterName: ""
 
-gitExternalSecrets:
-  enabled: false
-  secretStoreRefName: "fleet-eks-secret-store"
-  secretStoreRefKind: "SecretStore"
-  externalSecrets: {}
-
 ecrAuthenticationToken:
   enabled: false
   name: ecr-token-secret
   namespace: argocd
   region: "eu-west-2"
   secretName: argocd-ecr-credentials
-  registry_endpoints: 
+  registry_endpoints:
     - 12345678910.dkr.ecr.eu-west-2.amazonaws.com
     - 10987654321.dkr.ecr.eu-west-2.amazonaws.com
